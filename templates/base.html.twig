@@ -2,16 +2,103 @@
 <html>
     <head>
         <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-        {% block stylesheets %}
-        {% endblock %}
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{% block title %}Oraks location de voiture{% endblock %}</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+        <!-- Configuration Tailwind pour les couleurs -->
+        <script>
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            primary: {
+                                100: '#c4b5fd',  // light
+                                500: '#a78bfa',  // DEFAULT
+                                600: '#8b5cf6',  // dark
+                            }
+                        },
+                        fontFamily: {
+                            'sans': ['Poppins', 'sans-serif'],
+                        }
+                    }
+                }
+            }
+        </script>
 
-        {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
-        {% endblock %}
+        <style>
+            /* Style personnalisé pour la sidebar */
+            .sidebar-item:hover .sidebar-icon {
+                transform: scale(1.1);
+            }
+            .sidebar-item.active {
+                background-color: rgba(167, 139, 250, 0.2);
+                border-left: 4px solid #a78bfa;
+            }
+        </style>
     </head>
     <body>
-        {% block body %}{% endblock %}
+        <div class="flex h-screen">
+            <!-- Sidebar -->
+            <div class="w-64 bg-white shadow-lg flex flex-col">
+                <!-- Logo en haut -->
+                <div class="p-4 border-b border-gray-200">
+                    <h1 class="text-2xl font-bold text-primary-600 text-center">Oraks Location</h1>
+                </div>
+                
+                <!-- Menu de navigation -->
+                <nav class="flex-1 px-4 py-6 space-y-2">
+                    <!-- Tableau de bord -->
+                    <a href="{{ path('index') }}" class="sidebar-item {{ app.request.get('_route') == 'index' ? 'active' : '' }} flex items-center px-4 py-3 rounded-lg transition-all duration-200">
+                        <span class="sidebar-icon mr-3 text-primary-500 transition-transform duration-200">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                            </svg>
+                        </span>
+                        <span class="font-medium text-gray-700">Tableau de bord</span>
+                    </a>
+                    
+                    <!-- Gestion des voitures -->
+                    <a href="{{ path('voiture') }}" class="sidebar-item {{ app.request.get('_route') == 'voiture' ? 'active' : '' }}  flex items-center px-4 py-3 rounded-lg transition-all duration-200">
+                        <span class="sidebar-icon mr-3 text-primary-500 transition-transform duration-200">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" />
+                            </svg>
+                        </span>
+                        <span class="font-medium text-gray-700">Voitures</span>
+                    </a>
+                    
+                    <!-- Locations -->
+                    <a href="#" class="sidebar-item flex items-center px-4 py-3 rounded-lg transition-all duration-200">
+                        <span class="sidebar-icon mr-3 text-primary-500 transition-transform duration-200">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                        </span>
+                        <span class="font-medium text-gray-700">Locations</span>
+                    </a>
+                </nav>
+                
+                <!-- Déconnexion en bas -->
+                <div class="p-4 border-t border-gray-200">
+                    <a href="#" class="flex items-center px-4 py-3 rounded-lg text-gray-600 hover:bg-gray-100 transition-all duration-200">
+                        <span class="mr-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                            </svg>
+                        </span>
+                        <span class="font-medium">Déconnexion</span>
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Contenu principal -->
+            <div class="flex-1 overflow-auto p-6">
+                {% block body %}
+                <!-- Contenu de la page -->
+                {% endblock %}  
+            </div>
+        </div>
     </body>
 </html>
