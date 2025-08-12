@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Repository\VoitureRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -17,10 +18,12 @@ final class HomeController extends AbstractController
     }
 
     #[Route('/voiture', name: 'voiture')]
-    public function voiture(): Response
+    public function voiture(VoitureRepository $voitureRepository): Response
     {
+        $voiture = $voitureRepository->findAll();
+
         return $this->render('voiture.html.twig', [
-            'controller_name' => 'HomeController',
+            'voitures' => $voiture,
         ]);
     }
 }

@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ voiture.marque }} {{ voiture.modele }}{% endblock %}
+
+{% block body %}
+<div class="max-w-4xl mx-auto bg-white shadow-lg rounded-lg overflow-hidden mt-10">
+    
+    <!-- Image -->
+    <div class="w-full h-64">
+        <img class="w-full h-full object-cover" src="{{ asset('images/voitures/' ~ voiture.image) }}" alt="{{ voiture.marque ~ ' ' ~ voiture.modele }}">
+    </div>
+
+    <!-- Infos voiture -->
+    <div class="p-6">
+        <h2 class="text-2xl font-bold mb-4">{{ voiture.marque }} {{ voiture.modele }}</h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+            <div><strong>Couleur :</strong> {{ voiture.couleur }}</div>
+            <div><strong>Matricule :</strong> {{ voiture.matricule }}</div>
+            <div><strong>Châssis :</strong> {{ voiture.chassis }}</div>
+            <div><strong>Énergie :</strong> {{ voiture.energie }}</div>
+            <div><strong>Prix / Jour :</strong> {{ voiture.prixJour }} DA</div>
+            <div><strong>Prix / Mois :</strong> {{ voiture.prixMois }} DA</div>
+        </div>
+
+        <!-- Boutons -->
+        <div class="flex gap-4 mt-6">
+            <a href="{{ path('modifier_voiture', {'id': voiture.id}) }}" 
+               class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
+               Modifier
+            </a>
+
+            <a href="{{ path('voiture') }}" 
+               class="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600">
+               Retour à la liste
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
