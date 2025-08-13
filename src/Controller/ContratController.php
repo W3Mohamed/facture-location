@@ -1,0 +1,82 @@
+<?php
+
+namespace App\Controller;
+
+use App\Entity\Contrat;
+use App\Form\ContratType;
+use App\Repository\ContratRepository;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+
+#[Route('/contrat')]
+final class ContratController extends AbstractController
+{
+    #[Route('/', name: 'contrat')]
+    public function index(ContratRepository $contratRepository): Response
+    {
+        $contrats = $contratRepository->findAll();
+
+        return $this->render('contrat/index.html.twig', [
+            'contrats' => $contrats,
+        ]);
+    }
+
+    #[Route('/creer', name: 'creer_contrat')]
+    public function creer(Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $contrat = new Contrat();
+        $form = $this->createForm(ContratType::class, $contrat);
+
+        $form->handleRequest($request);
+
+        if($form->isSubmitted() and $form->isValid()){
+            $entityManager->persist($contrat);
+            $entityManager->flush();
+
+            $this->addFlash('success', 'Le contrat a été créé avec succès');
+            return $this->redirectToRoute('contrat');
+        }
+
+        return $this->render('contrat/creer.html.twig', [
+           'form' => $form->createView(), 
+        ]);
+    }
+
+    #[Route('/modifier/{id}', name: 'modifier_contrat')]
+    public function modifier(Request $request, Contrat $contrat, EntityManagerInterface $entityManager): Response
+    {
+        $form = $this->createForm(ContratType::class, $contrat);
+        $form->handleRequest($request);
+        if($form->isSubmitted() and $form->isValid()){
+            $entityManager->flush();
+
+            $this->addFlash('success', 'Le contrat a été modifié avec succès');
+            return $this->redirectToRoute('contrat');
+        }
+        return $this->render('contrat/modifier.html.twig', [
+            'form' => $form->createView(),
+            'contrat' => $contrat,
+        ]);
+    }
+
+    #[Route('/supprimer/{id}', name: 'supprimer_contrat')]
+    public function supprimer(Contrat $contrat, EntityManagerInterface $entityManager): Response
+    {
+        $entityManager->remove($contrat);
+        $entityManager->flush();
+
+        $this->addFlash('success', 'Le contrat a été supprimé avec succès');
+        return $this->redirectToRoute('contrat');
+    }
+
+    #[Route('/details/{id}', name: 'details_contrat')]
+    public function details(Contrat $contrat): Response
+    {
+        return $this->render('contrat/details.html.twig', [
+            'contrat' => $contrat,
+        ]);
+    }
+}

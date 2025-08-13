@@ -22,17 +22,17 @@ final class VoitureController extends AbstractController
         $form->handleRequest($request); 
 
         if( $form->isSubmitted() && $form->isValid()) {
-        $imageFile = $form->get('image')->getData();
-        
-        if ($imageFile) {
-            $newFilename = uniqid().'.'.$imageFile->guessExtension();
-            // Déplacer le fichier vers le répertoire de stockage
-            $imageFile->move(
-                $this->getParameter('kernel.project_dir').'/public/images/voitures',
-                $newFilename
-            );
-            $voiture->setImage($newFilename);
-        }
+            $imageFile = $form->get('image')->getData();
+            
+            if ($imageFile) {
+                $newFilename = uniqid().'.'.$imageFile->guessExtension();
+                // Déplacer le fichier vers le répertoire de stockage
+                $imageFile->move(
+                    $this->getParameter('kernel.project_dir').'/public/images/voitures',
+                    $newFilename
+                );
+                $voiture->setImage($newFilename);
+            }
 
             $entityManager->persist($voiture);
             $entityManager->flush();
