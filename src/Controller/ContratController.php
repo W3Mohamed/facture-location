@@ -6,6 +6,7 @@ use App\Entity\Contrat;
 use App\Form\ContratType;
 use App\Repository\ContratRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use SebastianBergmann\Diff\Diff;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -19,8 +20,29 @@ final class ContratController extends AbstractController
     {
         $contrats = $contratRepository->findAll();
 
+        foreach($contrats as $contrat){
+            $voiture = $contrat->getVoiture();
+            $type = $contrat->getType();
+            $interval = $contrat->getDebut()->diff($contrat->getFin());
+            if($type === 'jour'){
+                $duree = $interval->days; 
+                $prix = $voiture->getPrixJour();
+            }else{
+                $duree = max(1, $interval->m + ($interval->y * 12));
+                $prix = $voiture->getPrixMois();
+
+            }
+            $total = $prix * $duree;
+            if($contrat->getRemise() !== null and $contrat->getRemise() > 0){
+                $total -= ($total * $contrat->getRemise() / 100);
+            }
+             $contrat->total = $total;
+            
+        }
+
         return $this->render('contrat/index.html.twig', [
             'contrats' => $contrats,
+            
         ]);
     }
 
@@ -75,8 +97,30 @@ final class ContratController extends AbstractController
     #[Route('/details/{id}', name: 'details_contrat')]
     public function details(Contrat $contrat): Response
     {
+
+        $voiture = $contrat->getVoiture();
+        $type = $contrat->getType();
+        $interval = $contrat->getDebut()->diff($contrat->getFin());
+        if($type === 'jour'){
+            $duree = $interval->days; 
+            $prix = $voiture->getPrixJour();
+        }else{
+            $duree = max(1, $interval->m + ($interval->y * 12));
+            $prix = $voiture->getPrixMois();
+        }
+        
+        $total = $prix * $duree;
+        $initial = $total;
+
+        if($contrat->getRemise() !== null and $contrat->getRemise() > 0){
+            $total -= ($total * $contrat->getRemise() / 100);
+        }
+
         return $this->render('contrat/details.html.twig', [
             'contrat' => $contrat,
+            'initial' => $initial,
+            'total' => $total,
+            'duree' => $duree
         ]);
     }
 }
