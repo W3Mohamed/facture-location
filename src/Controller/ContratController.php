@@ -80,6 +80,7 @@ final class ContratController extends AbstractController
         $form->handleRequest($request);
 
         if($form->isSubmitted() and $form->isValid()){
+            $contrat->setCreatedAt(new \DateTime());
             $entityManager->persist($contrat);
             $entityManager->flush();
 
