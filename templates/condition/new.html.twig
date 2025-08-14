@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvelle Condition{% endblock %}
+
+{% block body %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="mb-8">
+        <h1 class="text-2xl font-bold text-gray-800">Créer une nouvelle condition</h1>
+        <p class="text-gray-600 mt-2">Remplissez les champs pour créer une nouvelle condition</p>
+    </div>
+
+    <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+        {{ form_start(form, {'attr': {'class': 'space-y-6 p-6'}}) }}
+        
+        <div class="grid grid-cols-1 gap-6">
+            <!-- Article -->
+            <div>
+                {{ form_label(form.article, null, {
+                    'label_attr': {
+                        'class': 'block text-sm font-medium text-gray-700 mb-1'
+                    }
+                }) }}
+                {{ form_widget(form.article, {
+                    'attr': {
+                        'class': 'mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm'
+                    }
+                }) }}
+                {{ form_errors(form.article) }}
+            </div>
+            
+            <!-- Contenu -->
+            <div>
+                {{ form_label(form.contenu, null, {
+                    'label_attr': {
+                        'class': 'block text-sm font-medium text-gray-700 mb-1'
+                    }
+                }) }}
+                {{ form_widget(form.contenu, {
+                    'attr': {
+                        'class': 'mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm h-32',
+                        'rows': 5
+                    }
+                }) }}
+                {{ form_errors(form.contenu) }}
+            </div>
+        </div>
+        
+        <div class="flex justify-end pt-6 space-x-3">
+            <a href="{{ path('condition') }}" class="inline-flex justify-center py-2 px-4 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                Annuler
+            </a>
+            <button type="submit" class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                Enregistrer
+            </button>
+        </div>
+        
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}

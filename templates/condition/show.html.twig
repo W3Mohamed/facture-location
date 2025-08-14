@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détails de la Condition{% endblock %}
+
+{% block body %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="mb-8 flex justify-between items-center">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800">Détails de la condition</h1>
+            <p class="text-gray-600 mt-2">Article: {{ condition.article }}</p>
+        </div>
+        <div class="space-x-2">
+            <a href="{{ path('condition_edit', {'id': condition.id}) }}" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                Modifier
+            </a>
+            <a href="{{ path('condition') }}" class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                Retour à la liste
+            </a>
+        </div>
+    </div>
+
+    <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+        <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+            <h3 class="text-lg leading-6 font-medium text-gray-900">
+                Informations sur la condition
+            </h3>
+        </div>
+        <div class="px-4 py-5 sm:p-6">
+            <div class="mb-4">
+                <h4 class="text-sm font-medium text-gray-500">Article</h4>
+                <p class="mt-1 text-sm text-gray-900">{{ condition.article }}</p>
+            </div>
+            <div>
+                <h4 class="text-sm font-medium text-gray-500">Contenu</h4>
+                <p class="mt-1 text-sm text-gray-900 whitespace-pre-line">{{ condition.contenu }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
