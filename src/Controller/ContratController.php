@@ -16,11 +16,20 @@ use Symfony\Component\Routing\Attribute\Route;
 final class ContratController extends AbstractController
 {
     #[Route('/', name: 'contrat')]
-    public function index(ContratRepository $contratRepository): Response
+    public function index(ContratRepository $contratRepository, Request $request): Response
     {
-        $contrats = $contratRepository->findAll();
-
-        foreach($contrats as $contrat){
+        $search = $request->query->get('search', '');
+        $page = $request->query->getInt('page', 1);
+        $limit = 10; // Nombre de contrats par page
+        $allContrats = $contratRepository->searchByNom($search);
+        // Pagination manuelle
+        $totalContrats = count($allContrats);
+        $totalPages = ceil($totalContrats / $limit);
+        $offset = ($page - 1) * $limit;
+        $contrats = array_slice($allContrats, $offset, $limit);
+        $nbEnCours = 0;
+        $nbTermine = 0;
+        foreach($allContrats as $contrat){
             $voiture = $contrat->getVoiture();
             $type = $contrat->getType();
             $interval = $contrat->getDebut()->diff($contrat->getFin());
@@ -37,12 +46,28 @@ final class ContratController extends AbstractController
                 $total -= ($total * $contrat->getRemise() / 100);
             }
              $contrat->total = $total;
+
+            // mettre status terminé si la date de fin est dépassée
+            
+            if($contrat->getFin() < new \DateTime()){
+                $contrat->status = 'terminé';
+                $nbTermine += 1;
+            }else{
+                $contrat->status = 'en cours';  
+                $nbEnCours += 1;
+            }
             
         }
 
         return $this->render('contrat/index.html.twig', [
-            'contrats' => $contrats,
-            
+            'contrats' => $contrats,  
+            'nbEnCours' => $nbEnCours,
+            'nbTermine' => $nbTermine, 
+            'current_page' => $page,
+            'total_pages' => $totalPages,
+            'limit' => $limit,
+            'total_items' => $totalContrats,
+            'search' => $search,
         ]);
     }
 

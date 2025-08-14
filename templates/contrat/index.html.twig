@@ -44,7 +44,7 @@
                     </div>
                     <div class="ml-4">
                         <p class="text-sm text-blue-600 font-medium">Total Contrats</p>
-                        <p class="text-2xl font-bold text-blue-900">{{ contrats|length }}</p>
+                        <p class="text-2xl font-bold text-blue-900">{{ total_items }}</p>
                     </div>
                 </div>
             </div>
@@ -58,21 +58,21 @@
                     </div>
                     <div class="ml-4">
                         <p class="text-sm text-green-600 font-medium">Contrats Actifs</p>
-                        <p class="text-2xl font-bold text-green-900">{{ contrats|length }}</p>
+                        <p class="text-2xl font-bold text-green-900">{{ nbEnCours }}</p>
                     </div>
                 </div>
             </div>
             
-            <div class="bg-yellow-50 p-4 rounded-lg">
+            <div class="bg-red-50 p-4 rounded-lg">
                 <div class="flex items-center">
                     <div class="flex-shrink-0">
-                        <svg class="w-8 h-8 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                         </svg>
                     </div>
                     <div class="ml-4">
-                        <p class="text-sm text-yellow-600 font-medium">En Attente</p>
-                        <p class="text-2xl font-bold text-yellow-900">0</p>
+                        <p class="text-sm text-red-600 font-medium">Terminé</p>
+                        <p class="text-2xl font-bold text-red-900">{{nbTermine}}</p>
                     </div>
                 </div>
             </div>
@@ -99,28 +99,15 @@
         <div class="flex flex-col sm:flex-row gap-4">
             <div class="flex-1">
                 <div class="relative">
-                    <input type="text" placeholder="Rechercher par nom de client..." class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-primary-500 focus:border-primary-500">
+                    <form method="GET">
+                    <input type="text" name="search" value="{{ app.request.get('search') }}" placeholder="Rechercher par nom de client..." class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-primary-500 focus:border-primary-500">
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                         <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                         </svg>
                     </div>
+                    </form>
                 </div>
-            </div>
-            
-            <div class="flex gap-2">
-                <select class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-primary-500 focus:border-primary-500">
-                    <option>Tous les statuts</option>
-                    <option>Actif</option>
-                    <option>Terminé</option>
-                    <option>En attente</option>
-                </select>
-                
-                <button class="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 focus:ring-primary-500 focus:border-primary-500">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.207A1 1 0 013 6.5V4z"></path>
-                    </svg>
-                </button>
             </div>
         </div>
     </div>
@@ -262,8 +249,8 @@
                                 {% endif %}
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap">
-                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
-                                    Actif
+                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full {{ contrat.status == 'en cours' ? ' bg-green-100 text-green-800' :  'bg-red-100 text-red-800' }}">
+                                    {{ contrat.status|capitalize }}
                                 </span>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
@@ -298,41 +285,61 @@
         {% endif %}
     </div>
 
-    <!-- Pagination (si nécessaire) -->
-    {% if contrats|length > 0 %}
+   <!-- Pagination -->
+    {% if total_pages > 1 %}
         <div class="bg-white px-4 py-3 border-t border-gray-200 sm:px-6">
             <div class="flex items-center justify-between">
                 <div class="flex-1 flex justify-between sm:hidden">
-                    <a href="#" class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
-                        Précédent
-                    </a>
-                    <a href="#" class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
-                        Suivant
-                    </a>
+                    {% if current_page > 1 %}
+                        <a href="{{ path('contrat', {'page': current_page - 1, 'search': search}) }}" class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                            Précédent
+                        </a>
+                    {% endif %}
+                    {% if current_page < total_pages %}
+                        <a href="{{ path('contrat', {'page': current_page + 1, 'search': search}) }}" class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                            Suivant
+                        </a>
+                    {% endif %}
                 </div>
                 <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
                     <div>
                         <p class="text-sm text-gray-700">
-                            Affichage de <span class="font-medium">1</span> à <span class="font-medium">{{ contrats|length }}</span> sur <span class="font-medium">{{ contrats|length }}</span> résultats
+                            Affichage de <span class="font-medium">{{ ((current_page - 1) * limit) + 1 }}</span> 
+                            à <span class="font-medium">{{ min(current_page * limit, total_items) }}</span> 
+                            sur <span class="font-medium">{{ total_items }}</span> résultats
                         </p>
                     </div>
                     <div>
                         <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
-                            <a href="#" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
-                                <span class="sr-only">Précédent</span>
-                                <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
-                                </svg>
-                            </a>
-                            <a href="#" class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
-                                1
-                            </a>
-                            <a href="#" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
-                                <span class="sr-only">Suivant</span>
-                                <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
-                                </svg>
-                            </a>
+                            {% if current_page > 1 %}
+                                <a href="{{ path('contrat', {'page': current_page - 1, 'search': search}) }}" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                    <span class="sr-only">Précédent</span>
+                                    <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
+                                    </svg>
+                                </a>
+                            {% endif %}
+                            
+                            {% for i in 1..total_pages %}
+                                {% if i == current_page %}
+                                    <span class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-blue-500 text-white text-sm font-medium">
+                                        {{ i }}
+                                    </span>
+                                {% else %}
+                                    <a href="{{ path('contrat', {'page': i, 'search': search}) }}" class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+                                        {{ i }}
+                                    </a>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if current_page < total_pages %}
+                                <a href="{{ path('contrat', {'page': current_page + 1, 'search': search}) }}" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                    <span class="sr-only">Suivant</span>
+                                    <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+                                    </svg>
+                                </a>
+                            {% endif %}
                         </nav>
                     </div>
                 </div>

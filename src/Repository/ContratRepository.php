@@ -15,6 +15,21 @@ class ContratRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, Contrat::class);
     }
+    
+    public function searchByNom(?string $search): array
+    {
+        // afficher par id desc
+        $qb = $this->createQueryBuilder('c');
+
+        if (!empty($search)) {
+            $qb->andWhere('c.nom LIKE :search')
+            ->setParameter('search', '%' . $search . '%');
+
+        }
+        $qb->orderBy('c.id', 'DESC');
+        return $qb->getQuery()->getResult();
+    }
+
 
     //    /**
     //     * @return Contrat[] Returns an array of Contrat objects
