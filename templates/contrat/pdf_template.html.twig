@@ -5,22 +5,38 @@
     <title>Contrat de Location</title>
     <style type="text/css">
         @page {
-            margin: 2cm;
+            margin: 2cm 2cm 1cm 2cm; 
             size: A4;
         }
-        
+
         body {
             font-family: 'Times New Roman', serif;
             font-size: 12px;
             line-height: 1.6;
             color: #000;
-            padding: 0;
             margin: 0;
+            padding: 0;
+        }
+
+        .pdf-header {
+            position: fixed;
+            top: -2cm; /* Négatif = margin-top de @page */
+            left: -2cm;  /* Négatif = margin-left de @page */
+            right: -2cm;  /* Négatif = margin-right de @page */
+            height: 3cm;
+        }
+
+        .pdf-footer {
+            position: fixed;
+            bottom: 2cm;/* Négatif = margin-bottom de @page */
+            left: -2cm;
+            right: -2cm;
+            height: 2.5cm;
         }
         
         .container {
             max-width: 100%;
-            margin: 0 auto;
+           
         }
         
         h1 {
@@ -60,8 +76,9 @@
         }
         
         .section {
-            margin-bottom: 25px;
+            margin-bottom: 20px;
         }
+        
         .table-general{
             width: 100%;
             margin: 15px 0;
@@ -97,7 +114,10 @@
         .info-line {
             margin: 5px 0;
         }
-        
+        .conditions {
+            margin-top: 60px;
+            font-size: 11px;
+        }
         .signature-section {
             margin-top: 50px;
         }
@@ -105,6 +125,16 @@
     </style>
 </head>
 <body>
+    <!-- Header sur toutes les pages -->
+    <div class="pdf-header">
+        <img src="{{ asset('images/pdf/header.png') }}" style="width: 100%;">
+    </div>
+
+    <!-- Footer sur toutes les pages -->
+    <div class="pdf-footer">
+        <img src="{{ asset('images/pdf/footer.png') }}" style="width: 100%;">
+    </div>
+
     <div class="container">
         
         <h1>Contrat de Location de Véhicule</h1>
@@ -163,13 +193,13 @@
                     <tr>
                         <th>Désignation</th>
                         <th>Prix unitaire</th>
-                        <th>Quantité</th>
+                        <th>{{ contrat.type }}</th>
                         <th>Total</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <td>Location ({{ contrat.type }})</td>
+                        <td>Location</td>
                         <td>
                             {% if contrat.type == 'jour' %}
                                 {{ voiture.prixJour }} DZD/jour
@@ -198,10 +228,10 @@
             <h2>Caution dépossé</h2>
                         
             <div class="info-line"><span class="bold">Pièce dépossé :</span> {{ contrat.piece }}</div>
-            <div class="info-line"><span class="bold">Caution de  :</span> {{ contrat.caution }}</div>             
+            <div class="info-line"><span class="bold">Caution de  :</span> {{ contrat.caution }} Da</div>             
         </div>
 
-        <div class="section">
+        <div class="section conditions">
             <h2>Conditions Générales</h2>
             
             {% for condition in conditions %}
@@ -224,10 +254,11 @@
             </table>
         </div>
 
-        <div style="margin-top: 40px; text-align: center; font-size: 10px;">
+        <div style="margin-top: 100px; text-align: center; font-size: 10px;">
             <p>{{ parametre.agence }} - {{ parametre.adresse }} - {{ parametre.telephone }}</p>
         </div>
         
     </div>
+
 </body>
 </html>

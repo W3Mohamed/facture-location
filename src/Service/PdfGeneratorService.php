@@ -21,6 +21,15 @@ class PdfGeneratorService
         $pdfOptions = new Options();
         $pdfOptions->set('defaultFont', 'Arial');
         $pdfOptions->set('isRemoteEnabled', true);
+        $pdfOptions->set('isHtml5ParserEnabled', true); // Active le parseur HTML5
+        $pdfOptions->set('isPhpEnabled', true); // Active l'exécution de PHP embarqué
+        $pdfOptions->set('debugKeepTemp', true); // Garde les fichiers temporaires pour débogage
+        $pdfOptions->set('chroot', __DIR__); // Définit le répertoire racine pour la sécurité
+        
+        $pdfOptions->set('chroot', [
+            __DIR__.'/../../public', // Pour accéder aux assets
+            __DIR__.'/../../templates' // Pour les includes Twig
+        ]);
         
         $dompdf = new Dompdf($pdfOptions);
         
