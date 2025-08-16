@@ -4,7 +4,10 @@ namespace App\Controller;
 
 use App\Entity\Contrat;
 use App\Form\ContratType;
+use App\Repository\ConditionRepository;
 use App\Repository\ContratRepository;
+use App\Repository\ParamettreRepository;
+use App\Service\PdfGeneratorService;
 use Doctrine\ORM\EntityManagerInterface;
 use SebastianBergmann\Diff\Diff;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -149,4 +152,56 @@ final class ContratController extends AbstractController
             'duree' => $duree
         ]);
     }
+
+    #[Route('/contrat/pdf/{id}', name: 'contrat_pdf')]
+    public function generatePdf(
+        int $id,
+        ContratRepository $contratRepository,
+        ParamettreRepository $paramettreRepository,
+        ConditionRepository $conditionRepository,
+        PdfGeneratorService $pdfGenerator
+     ): Response {
+        $contrat = $contratRepository->find($id);
+        if (!$contrat) {
+            throw $this->createNotFoundException('Contrat non trouvé');
+        }
+
+        $parametre = $paramettreRepository->find(1); 
+        $conditions = $conditionRepository->findAll();
+        $voiture = $contrat->getVoiture();
+
+        $type = $contrat->getType();
+        $interval = $contrat->getDebut()->diff($contrat->getFin());
+        if($type === 'jour'){
+            $duree = $interval->days; 
+            $prix = $voiture->getPrixJour();
+        }else{
+            $duree = max(1, $interval->m + ($interval->y * 12));
+            $prix = $voiture->getPrixMois();
+        }
+        
+        $total = $prix * $duree;
+        $initial = $total;
+
+        if($contrat->getRemise() !== null and $contrat->getRemise() > 0){
+            $total -= ($total * $contrat->getRemise() / 100);
+        }
+
+        $pdfContent = $pdfGenerator->generateContratPdf([
+            'contrat' => $contrat,
+            'parametre' => $parametre,
+            'conditions' => $conditions,
+            'voiture' => $voiture,
+            'duree' => $duree,
+            'initial' => $initial,
+            'total' => $total,
+        ]);
+
+        $response = new Response($pdfContent);
+        $response->headers->set('Content-Type', 'application/pdf');
+        //$response->headers->set('Content-Disposition', 'attachment; filename="contrat_location_'.$contrat->getId().'.pdf"');
+        $response->headers->set('Content-Disposition', 'inline; filename="contrat_location_'.$contrat->getId().'.pdf"');
+        return $response;
+    }
+
 }

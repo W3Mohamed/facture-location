@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Contrat de Location</title>
+    <style type="text/css">
+        @page {
+            margin: 2cm;
+            size: A4;
+        }
+        
+        body {
+            font-family: 'Times New Roman', serif;
+            font-size: 12px;
+            line-height: 1.6;
+            color: #000;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            text-decoration: underline;
+        }
+        
+        h2 {
+            font-size: 14px;
+            font-weight: bold;
+            margin: 25px 0 10px 0;
+            text-transform: uppercase;
+        }
+        
+        h3 {
+            font-size: 13px;
+            font-weight: bold;
+            margin: 15px 0 8px 0;
+            text-decoration: underline;
+        }
+        
+        p {
+            margin: 8px 0;
+            text-align: justify;
+        }
+        
+        .center {
+            text-align: center;
+        }
+        
+        .bold {
+            font-weight: bold;
+        }
+        
+        .section {
+            margin-bottom: 25px;
+        }
+        .table-general{
+            width: 100%;
+            margin: 15px 0;
+        }
+        /* Tableau des prix - gardé comme dans l'original */
+        .pricing-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 11px;
+        }
+        
+        .pricing-table th {
+            background-color: #f8f9fa;
+            color: #2c3e50;
+            padding: 8px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #e1e1e1;
+            border: 1px solid #000;
+        }
+        
+        .pricing-table td {
+            padding: 8px;
+            border: 1px solid #000;
+        }
+        
+        .table-total {
+            font-weight: 600;
+            background-color: #f8f9fa;
+        }
+        
+        .info-line {
+            margin: 5px 0;
+        }
+        
+        .signature-section {
+            margin-top: 50px;
+        }
+        
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <h1>Contrat de Location de Véhicule</h1>
+        
+        <p class="center">N° {{ contrat.id }} - {{ contrat.createdAt|date('d/m/Y') }}</p>
+        
+        <div class="section">
+            <h2>Entre les soussignés</h2>
+            
+            <h3>Le Bailleur :</h3>
+            <p><span class="bold">{{ parametre.agence }}</span>, société immatriculée au <strong>RC</strong> {{ parametre.numRc }}, <strong>NIG</strong> {{ parametre.nif }}, <strong>NIS</strong> {{ parametre.nis }}, ayant son siège social à {{ parametre.adresse }}, représentée par son gérant.</p>
+            
+            <h3>Le Locataire :</h3>
+            <table class="table-general">
+                <tr>
+                    <td><strong>Nom :</strong> {{ contrat.nom }}</td>
+                    <td><strong>Date de naissence :</strong> {{ contrat.dateNaiss|date('d/m/Y') }}</td>
+                    <td><strong>Lieu de naissence :</strong> {{ contrat.lieuNaiss }}</td>
+                </tr>
+                <tr>
+                    <td><strong>N° permis :</strong> {{ contrat.nom }}</td>
+                    <td><strong>Délivrée le :</strong> {{ contrat.delivreLe|date('d/m/Y') }}</td>
+                    <td><strong>Par :</strong> {{ contrat.delivrePar }}</td>
+                </tr>
+                <tr>
+                    <td><strong>Adresse :</strong> {{ contrat.adresse }}</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>Véhicule Loué</h2>
+            <table class="table-general">
+                <tr>
+                    <td><strong>Marque :</strong> {{ voiture.marque }}</td>
+                    <td><strong>Modèle :</strong> {{ voiture.modele }}</td>
+                    <td><strong>Couleur :</strong> {{ voiture.couleur }}</td>
+                </tr>
+                <tr>
+                    <td><strong>Immatriculation :</strong> {{ voiture.matricule }}</td>
+                    <td><strong>N° Chassis :</strong> {{ voiture.chassis}}</td>
+                    <td><strong>Energie :</strong> {{ voiture.energie }}</td>
+                </tr>
+            </table>
+            <p><span class="bold">Important :</span> Le prix de la journée comprend {{ contrat.kmMax }} km/jour. Au-delà de cette limite, le client payera 20 DZD pour chaque kilomètre supplémentaire.</p>
+        </div>
+
+        <div class="section">
+            <h2>Détails de Location</h2>
+            
+            <div class="info-line"><span class="bold">Période :</span> Du {{ contrat.debut|date('d/m/Y') }} au {{ contrat.fin|date('d/m/Y') }}</div>
+            <div class="info-line"><span class="bold">Durée :</span> {{ duree }} {{ contrat.type == 'jour' ? 'Jours' : 'Mois' }}</div>
+            
+            <table class="pricing-table">
+                <thead>
+                    <tr>
+                        <th>Désignation</th>
+                        <th>Prix unitaire</th>
+                        <th>Quantité</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Location ({{ contrat.type }})</td>
+                        <td>
+                            {% if contrat.type == 'jour' %}
+                                {{ voiture.prixJour }} DZD/jour
+                            {% else %}
+                                {{ voiture.prixMois }} DZD/mois
+                            {% endif %}
+                        </td>
+                        <td>{{ duree }}</td>
+                        <td>{{ initial }} DZD</td>
+                    </tr>
+                    {% if contrat.remise > 0 %}
+                    <tr>
+                        <td colspan="3">Remise accordée</td>
+                        <td>- {{ contrat.remise }}%</td>
+                    </tr>
+                    {% endif %}
+                    <tr class="table-total">
+                        <td colspan="3"><strong>TOTAL À PAYER</strong></td>
+                        <td><strong>{{ total }} DZD</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>Caution dépossé</h2>
+                        
+            <div class="info-line"><span class="bold">Pièce dépossé :</span> {{ contrat.piece }}</div>
+            <div class="info-line"><span class="bold">Caution de  :</span> {{ contrat.caution }}</div>             
+        </div>
+
+        <div class="section">
+            <h2>Conditions Générales</h2>
+            
+            {% for condition in conditions %}
+            <p><span class="bold">{{ condition.article }}.</span> {{ condition.contenu }}</p>
+            {% endfor %}
+        </div>
+
+        <div class="signature-section">
+            <p class="center">Fait à {{ parametre.agence }}, le {{ "now"|date('d/m/Y') }}</p>
+            <p class="center">En double exemplaire, chaque partie reconnaissant avoir reçu le sien.</p>
+            <table class="table-general">
+                <tr>
+                    <td>
+                        <p>Le Locataire</p>
+                    </td>
+                    <td>
+                        <p>Le Représentant de {{ parametre.agence }}</p>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <div style="margin-top: 40px; text-align: center; font-size: 10px;">
+            <p>{{ parametre.agence }} - {{ parametre.adresse }} - {{ parametre.telephone }}</p>
+        </div>
+        
+    </div>
+</body>
+</html>
