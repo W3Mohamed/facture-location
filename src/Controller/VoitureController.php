@@ -13,7 +13,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/voiture')]
 final class VoitureController extends AbstractController
 {
-    #[Route('creer', name: 'creer_voiture')]
+    #[Route('/creer', name: 'creer_voiture')]
     public function index(EntityManagerInterface $entityManager,Request $request): Response
     {
         $voiture = new Voiture();
