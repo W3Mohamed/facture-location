@@ -71,7 +71,8 @@ final class HomeController extends AbstractController
     }
 
     #[Route('/voiture', name: 'voiture')]
-    public function voiture(VoitureRepository $voitureRepository, Request $request): Response
+    public function voiture(VoitureRepository $voitureRepository,
+     Request $request): Response
     {
         $page = $request->query->getInt('page', 1);
         $limit = 10; // Nombre de voitures par page

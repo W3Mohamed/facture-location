@@ -4,6 +4,9 @@ namespace App\Controller;
 
 use App\Entity\Voiture;
 use App\Form\VoitureType;
+use App\Repository\ParamettreRepository;
+use App\Repository\VoitureRepository;
+use App\Service\PdfGeneratorService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -95,6 +98,24 @@ final class VoitureController extends AbstractController
         return $this->render('voiture/afficher.html.twig', [
             'voiture' => $voiture,
         ]);
+    }
+
+    #[Route('/pdf', name: 'catalogue_pdf')]
+    public function generatePdf(ParamettreRepository $paramettreRepository,
+     PdfGeneratorService $pdfGenerator, VoitureRepository $voitureRepository): Response {
+
+        $parametre = $paramettreRepository->find(1); 
+        $voitures = $voitureRepository->findAll();
+
+        $pdfContent = $pdfGenerator->generateCataloguePdf([
+            'voitures' => $voitures,
+            'parametre' => $parametre,
+        ]);
+
+        $response = new Response($pdfContent);
+        $response->headers->set('Content-Type', 'application/pdf');
+        $response->headers->set('Content-Disposition', 'inline; filename="catalogue_voitures.pdf"');
+        return $response;
     }
 
 }
